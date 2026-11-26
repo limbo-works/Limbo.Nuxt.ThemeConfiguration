@@ -512,7 +512,7 @@ export default {
 
 An unregistered section ending in `Colors`, such as `accentColors`, also receives color handling and an UnoCSS theme palette named after that section. Its CSS prefix is `--theme-colors-accent-*`. Utility prefixes beyond the standard palettes depend on the active UnoCSS preset or a project adapter.
 
-RGB channel values are wrapped for UnoCSS color/opacity handling. Color strings remain authored CSS; validation is structural, not a general CSS parser. `backgroundColors` sets `background-color`, not the full `background` property. Gradients/images belong in project CSS or a custom rule.
+RGB channel values are wrapped for UnoCSS color/opacity handling. An optional fourth array value specifies alpha from 0 to 1; channels and alpha are emitted separately (for example, `--theme-colors-faint` and `--theme-colors-faint--alpha`). UnoCSS slash modifiers or a higher-priority declaration of its opacity variable can override this default. Separate opacity utilities such as `bg-op-25` may be ordered before custom theme color rules and therefore lose in the cascade; use a slash modifier such as `bg-faint/25` instead. Color strings remain authored CSS; validation is structural, not a general CSS parser. `backgroundColors` sets `background-color`, not the full `background` property. Gradients/images belong in project CSS or a custom rule.
 
 For on-background colors:
 

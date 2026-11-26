@@ -28,6 +28,13 @@ export function colorValue(value: unknown): string {
 	throw new Error(`themeConfiguration: invalid color ${String(raw)}.`);
 }
 
+function rgbChannels(value: string) {
+	const match = value.match(
+		/^([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?\s+[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?\s+[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)(?:\s*\/\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?%?))?$/i
+	);
+	return match ? { channels: match[1]!, alpha: match[2] ?? '1' } : undefined;
+}
+
 function matchBackground(name: string, backgrounds: string[]) {
 	for (const background of backgrounds) {
 		const camel = `on${background[0]!.toUpperCase()}${background.slice(1)}`;
@@ -71,6 +78,9 @@ const backgroundIndex = memoizeCompilation((context) => {
 			const declarations = styles.get(on.background) ?? {};
 			declarations[`--theme-${prefix}-${sanitizeKey(on.name)}-on-X`] =
 				`var(--theme-${prefix}-${sanitizeKey(name)})`;
+			declarations[
+				`--theme-${prefix}-${sanitizeKey(on.name)}-on-X--alpha`
+			] = `var(--theme-${prefix}-${sanitizeKey(name)}--alpha, 1)`;
 			styles.set(on.background, declarations);
 		}
 	}
@@ -99,11 +109,11 @@ export function colorVariable(
 	value: unknown
 ): string {
 	const raw = colorValue(value);
-	const rgb =
-		(isRecord(value) && value.isListedRgb) ||
-		/^-?[\d.]+\s+-?[\d.]+\s+-?[\d.]+(?:\s*\/\s*[\d.]+%?)?$/.test(raw);
-	const variable = `var(--theme-${prefix}-${sanitizeKey(name)}, ${raw})`;
-	return rgb ? `rgb(${variable})` : variable;
+	const rgb = rgbChannels(raw);
+	const key = `--theme-${prefix}-${sanitizeKey(name)}`;
+	const variable = `var(${key}, ${rgb?.channels ?? raw})`;
+	if (rgb) return `rgb(${variable} / var(${key}--alpha, ${rgb.alpha}))`;
+	return isRecord(value) && value.isListedRgb ? `rgb(${variable})` : variable;
 }
 
 export function createColorRule(
@@ -121,9 +131,11 @@ export function createColorRule(
 					`themeConfiguration: ${prefix} must be a color map.`
 				);
 			for (const [name, color] of Object.entries(value)) {
-				output.base.push(
-					`--theme-${prefix}-${sanitizeKey(name)}: ${colorValue(color)};`
-				);
+				const raw = colorValue(color);
+				const rgb = rgbChannels(raw);
+				const key = `--theme-${prefix}-${sanitizeKey(name)}`;
+				output.base.push(`${key}: ${rgb?.channels ?? raw};`);
+				if (rgb) output.base.push(`${key}--alpha: ${rgb.alpha};`);
 			}
 			return output;
 		},

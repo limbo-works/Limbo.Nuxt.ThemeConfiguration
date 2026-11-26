@@ -9,6 +9,7 @@ import ThemeVerification from '../../.playground/components/ThemeVerification.vu
 import themePlugin from '../../src/runtime/plugins/theme-configuration';
 import defaultTheme from '../../.playground/assets/js/theme-configuration.default';
 import { makeUnoTheme } from '../../src/runtime/shared/helpers.uno';
+import { generateThemeCss } from '../../src/runtime/shared/theme-engine';
 import { resetNuxtContext, useRuntimeConfig } from './nuxt-context.mjs';
 import rules from './rules.mjs';
 
@@ -519,6 +520,57 @@ test('grouped transformed files load and switch as a runtime theme', async () =>
 			'padding-left',
 			name === 'tokenBundle' ? 28 : 20
 		);
+	}
+});
+
+test('RGBA colors retain runtime alpha and allow UnoCSS opacity overrides', async () => {
+	const config = {
+		colors: { testAlpha: [0, 0, 0] },
+		backgroundColors: { testAlphaPanel: [20, 30, 40, 0.4] },
+		textColors: { onTestAlphaPanelLabel: [10, 20, 30, 0.2] },
+	};
+	const uno = await createGenerator({
+		presets: [presetMini()],
+		...makeUnoTheme(config),
+	});
+	utilities.textContent += (
+		await uno.generate(
+			'bg-testAlpha bg-testAlpha/50 bg-scope-testAlphaPanel text-label'
+		)
+	).css;
+	const probe = document.createElement('div');
+	probe.className = 'alpha-test';
+	probe.innerHTML = `
+		<div data-testid="alpha-default" class="bg-testAlpha"></div>
+		<div data-testid="alpha-slash" class="bg-testAlpha/50"></div>
+		<div data-testid="alpha-override" class="bg-testAlpha" style="--un-bg-opacity: 0.25"></div>
+		<div class="bg-scope-testAlphaPanel"><span data-testid="alpha-scoped" class="text-label"></span></div>
+	`;
+	container.append(probe);
+	const themeStyle = document.createElement('style');
+	document.head.append(themeStyle);
+	try {
+		for (const [value, expected] of [
+			[[0, 0, 0, 0.1], 'rgba(0, 0, 0, 0.1)'],
+			[[0, 0, 0, 0], 'rgba(0, 0, 0, 0)'],
+			[[0, 0, 0], 'rgb(0, 0, 0)'],
+		]) {
+			config.colors.testAlpha = value;
+			themeStyle.textContent = generateThemeCss(config, {
+				selector: '.alpha-test',
+			});
+			expect(css('alpha-default', 'background-color')).toBe(expected);
+			expect(css('alpha-slash', 'background-color')).toBe(
+				'rgba(0, 0, 0, 0.5)'
+			);
+			expect(css('alpha-override', 'background-color')).toBe(
+				'rgba(0, 0, 0, 0.25)'
+			);
+			expect(css('alpha-scoped', 'color')).toBe('rgba(10, 20, 30, 0.2)');
+		}
+	} finally {
+		probe.remove();
+		themeStyle.remove();
 	}
 });
 

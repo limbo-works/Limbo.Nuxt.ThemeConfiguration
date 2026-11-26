@@ -806,6 +806,64 @@ test('layout and UnoCSS handle arbitrary column denominators, scoped colors, rad
 	assert.match(result.css, /--maxFontSize:var\(--theme-fontSize-title\)/);
 });
 
+test('RGB alpha becomes an overridable UnoCSS opacity across color palettes', async () => {
+	const config = {
+		colors: {
+			shared: [0, 0, 0, 0.1],
+			clear: [1, 2, 3, 0],
+			tiny: [0, 0, 0, 1e-7],
+		},
+		backgroundColors: { panel: [10, 20, 30, 0.4] },
+		textColors: { onPanelLabel: { value: [40, 50, 60, 0.2] } },
+		borderColors: { edge: [70, 80, 90, 0.6] },
+	};
+	const css = generateThemeCss(config);
+	assert.match(css, /--theme-colors-shared: 0 0 0;/);
+	assert.match(css, /--theme-colors-shared--alpha: 0.1;/);
+	assert.match(css, /--theme-colors-clear--alpha: 0;/);
+	assert.match(css, /--theme-colors-tiny--alpha: 1e-7;/);
+	const uno = await createGenerator({
+		presets: [presetMini()],
+		...makeUnoTheme(config),
+	});
+	for (const [utility, opacity, alpha] of [
+		['bg-shared', 'bg', 'colors-shared'],
+		['text-shared', 'text', 'colors-shared'],
+		['bg-panel', 'bg', 'colors-background-panel'],
+		['text-label', 'text', 'colors-text-label-on-X'],
+		['border-edge', 'border', 'colors-border-edge'],
+	]) {
+		const result = await uno.generate(utility, { preflights: false });
+		assert.ok(result.matched.has(utility));
+		assert.ok(
+			result.css.includes(
+				`--un-${opacity}-opacity:var(--theme-${alpha}--alpha,`
+			),
+			result.css
+		);
+		assert.ok(result.css.includes(`/ var(--un-${opacity}-opacity)`));
+	}
+	const override = await uno.generate('bg-shared/50', {
+		preflights: false,
+	});
+	assert.match(
+		override.css,
+		/rgb\(var\(--theme-colors-shared, 0 0 0\) \/ 0\.5\)/
+	);
+	const tiny = await uno.generate('bg-tiny', { preflights: false });
+	assert.match(
+		tiny.css,
+		/--un-bg-opacity:var\(--theme-colors-tiny--alpha, 1e-7\)/
+	);
+	const scope = await uno.generate('bg-scope-panel', {
+		preflights: false,
+	});
+	assert.match(
+		scope.css,
+		/--theme-colors-text-label-on-X--alpha:var\(--theme-colors-text-onPanelLabel--alpha, 1\)/
+	);
+});
+
 test('removed background section requires an explicit project rule', () => {
 	const config = { background: { fancy: 'linear-gradient(red, blue)' } };
 	for (const compile of [generateThemeCss, makeUnoTheme]) {
@@ -978,7 +1036,7 @@ test('CSS and adapter compilation leave theme inputs untouched when fonts and la
 	assert.ok(output.rules.length > 0);
 	assert.equal(
 		output.theme.colors.primary,
-		'rgb(var(--theme-colors-primary, 10 20 30))'
+		'rgb(var(--theme-colors-primary, 10 20 30) / var(--theme-colors-primary--alpha, 1))'
 	);
 	assert.deepEqual(config, original);
 });

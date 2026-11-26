@@ -143,7 +143,7 @@ test('Nuxt UnoCSS hook selects the same transformed theme used by runtime', asyn
 		await nuxt.callHook('unocss:config', config);
 		assert.equal(
 			config.theme.colors.primary,
-			'rgb(var(--theme-colors-primary, 12 34 56))'
+			'rgb(var(--theme-colors-primary, 12 34 56) / var(--theme-colors-primary--alpha, 1))'
 		);
 		assert.ok(config.rules.length > 0);
 		assert.equal(
@@ -178,7 +178,7 @@ test('UnoCSS selection resolves app.config aliases to transformed file sources',
 		await nuxt.callHook('unocss:config', config);
 		assert.equal(
 			config.theme.colors.primary,
-			'rgb(var(--theme-colors-primary, 12 34 56))'
+			'rgb(var(--theme-colors-primary, 12 34 56) / var(--theme-colors-primary--alpha, 1))'
 		);
 	} finally {
 		await nuxt.close();
