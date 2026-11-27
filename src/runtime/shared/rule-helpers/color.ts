@@ -162,20 +162,58 @@ export function createColorRule(
 							? [
 									[
 										new RegExp(`^${utility}-(.+)$`),
-										(match, meta) =>
-											api.colorResolver(
-												property,
-												utility
-											)(match, {
-												...meta,
-												theme: {
-													...meta.theme,
-													colors: {
-														...meta.theme.colors,
-														...colors,
+										async (match, meta) => {
+											const resolved =
+												await api.colorResolver(
+													property,
+													utility
+												)(match, {
+													...meta,
+													theme: {
+														...meta.theme,
+														colors: {
+															...meta.theme
+																.colors,
+															...colors,
+														},
 													},
-												},
-											}),
+												});
+											if (resolved === undefined) return;
+											if (!isRecord(resolved))
+												throw new Error(
+													'themeConfiguration: unexpected UnoCSS color result.'
+												);
+											const styles: Record<
+												string,
+												string | number
+											> = {};
+											for (const [
+												key,
+												value,
+											] of Object.entries(resolved)) {
+												if (
+													typeof value !== 'string' &&
+													typeof value !== 'number'
+												)
+													throw new Error(
+														'themeConfiguration: unexpected UnoCSS color declaration.'
+													);
+												styles[key] = value;
+											}
+											return {
+												...styles,
+												...(`--un-${utility}-opacity` in
+												styles
+													? {
+															[meta.symbols
+																.selector]: (
+																selector: string
+															) =>
+																`:where(${selector})`,
+														}
+													: {}),
+											};
+										},
 										{
 											autocomplete: `${utility}-$${themeKey}`,
 										},

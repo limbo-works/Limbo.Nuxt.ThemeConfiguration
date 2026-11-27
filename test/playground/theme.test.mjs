@@ -230,6 +230,97 @@ test('typography preserves fluid rem sizing, midpoint switches, property overrid
 	}
 });
 
+test('specific utilities override composite typography and dimensions', async () => {
+	const config = {
+		fontSize: {
+			title: { fontSize: 24, fontWeight: 400, textDecoration: 'none' },
+			plain: 20,
+			decorated: { fontSize: 20, textDecoration: 'underline' },
+		},
+		spacing: { custom: 16, small: 8 },
+		borderRadius: { custom: 12, small: 8 },
+		backgroundColors: { panel: [100, 120, 140] },
+		textColors: { accent: [100, 120, 140] },
+		borderColors: { accent: [100, 120, 140] },
+	};
+	const uno = await createGenerator({
+		presets: [presetMini()],
+		...makeUnoTheme(config),
+		shortcuts: { 'theme-example': 'text-title underline font-bold' },
+	});
+	const cases = {
+		base: 'text-title',
+		override: 'text-title underline font-bold',
+		reversed: 'font-bold underline text-title',
+		reset: 'text-plain underline',
+		noUnderline: 'text-decorated no-underline',
+		shortcut: 'theme-example',
+		focus: 'text-title focus:underline',
+		responsive: 'text-title sm:underline',
+		padding: 'p-custom pl-2',
+		axes: 'px-custom pl-2',
+		themeAxes: 'p-custom px-small',
+		radius: 'rounded-custom rounded-tl-none',
+		corners: 'rounded-t-custom rounded-tl-none',
+		themeCorners: 'rounded-custom rounded-t-small',
+		background: 'bg-panel bg-op-25',
+		textColor: 'text-accent text-op-25',
+		borderColor: 'border-accent border-op-25',
+	};
+	const style = document.createElement('style');
+	style.textContent = `${generateThemeCss(config)}\n${(await uno.generate(Object.values(cases).join(' '))).css}`;
+	document.head.append(style);
+	const nodes = Object.fromEntries(
+		Object.entries(cases).map(([name, classes]) => {
+			const node = document.createElement('div');
+			node.className = classes;
+			node.tabIndex = 0;
+			container.append(node);
+			return [name, node];
+		})
+	);
+	const get = (name, property) =>
+		getComputedStyle(nodes[name]).getPropertyValue(property).trim();
+	try {
+		expect(get('base', 'font-size')).toBe('24px');
+		expect(get('base', 'text-decoration-line')).toBe('none');
+		for (const name of ['override', 'reversed', 'shortcut']) {
+			expect(get(name, 'text-decoration-line')).toBe('underline');
+			expect(get(name, 'font-weight')).toBe('700');
+			expect(get(name, 'font-size')).toBe('24px');
+		}
+		expect(get('reset', 'text-decoration-line')).toBe('underline');
+		expect(get('noUnderline', 'text-decoration-line')).toBe('none');
+		nodes.focus.focus();
+		expect(get('focus', 'text-decoration-line')).toBe('underline');
+		await page.viewport(500, 900);
+		expect(get('responsive', 'text-decoration-line')).toBe('none');
+		await page.viewport(800, 900);
+		expect(get('responsive', 'text-decoration-line')).toBe('underline');
+		for (const name of ['padding', 'axes']) {
+			expect(get(name, 'padding-left')).toBe('8px');
+			expect(get(name, 'padding-right')).toBe('16px');
+		}
+		for (const name of ['radius', 'corners']) {
+			expect(get(name, 'border-top-left-radius')).toBe('0px');
+			expect(get(name, 'border-top-right-radius')).toBe('12px');
+		}
+		expect(get('themeAxes', 'padding-left')).toBe('8px');
+		expect(get('themeAxes', 'padding-top')).toBe('16px');
+		expect(get('themeCorners', 'border-top-left-radius')).toBe('8px');
+		expect(get('themeCorners', 'border-bottom-left-radius')).toBe('12px');
+		for (const [name, property] of [
+			['background', 'background-color'],
+			['textColor', 'color'],
+			['borderColor', 'border-top-color'],
+		])
+			expect(get(name, property)).toBe('rgba(100, 120, 140, 0.25)');
+	} finally {
+		style.remove();
+		for (const node of Object.values(nodes)) node.remove();
+	}
+});
+
 test('colors, RGB opacity, nested background scope, and corner utilities', async () => {
 	expect(css('on-background', 'color')).toBe('rgb(230, 240, 250)');
 	expect(css('nested-background', 'color')).toBe('rgb(200, 210, 220)');

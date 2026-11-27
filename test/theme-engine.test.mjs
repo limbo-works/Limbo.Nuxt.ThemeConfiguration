@@ -155,6 +155,23 @@ test('container variants work through grouping and standard apply transformer', 
 	assert.doesNotMatch(code.toString(), /@apply/);
 });
 
+test('composite utilities retain specificity when used with apply', async () => {
+	const uno = await createGenerator({
+		presets: [presetMini()],
+		...makeUnoTheme({
+			fontSize: { title: { fontSize: 24, textDecoration: 'none' } },
+		}),
+	});
+	const code = new MagicString('.example { @apply text-title underline; }');
+	await transformerDirectives().transform(code, 'fixture.css', { uno });
+	assert.match(
+		code.toString(),
+		/\.example\s*\{[^}]*text-decoration-line:underline/
+	);
+	assert.match(code.toString(), /:where\(\.example\)\{[^}]*font-size:/);
+	assert.doesNotMatch(code.toString(), /@apply/);
+});
+
 const breaks = {
 	phone: 320,
 	tablet: 640,

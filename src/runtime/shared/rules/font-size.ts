@@ -28,7 +28,7 @@ export default defineThemeRule({
 						new RegExp(
 							`^text-(${names.map(escapeRegExp).join('|')})$`
 						),
-						([, name]) => {
+						([, name], { symbols }) => {
 							if (!name) return;
 							const styles: Record<string, string> = {
 								'font-size': `clamp(var(--minFontSize, 0px), var(--theme-fontSize-${sanitizeKey(name)}), var(--maxFontSize, 9999px))`,
@@ -46,7 +46,11 @@ export default defineThemeRule({
 											? '0'
 											: 'initial';
 							}
-							return styles;
+							return {
+								...styles,
+								[symbols.selector]: (selector: string) =>
+									`:where(${selector})`,
+							};
 						},
 						{ autocomplete: utilityAutocomplete(['text'], names) },
 					],

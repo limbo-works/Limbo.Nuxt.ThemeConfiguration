@@ -51,7 +51,16 @@ export default defineThemeRule({
 						const scoped =
 							match[1] && onBackgroundStyles(match[1], context);
 						if (scoped) Object.assign(styles, scoped);
-						return styles;
+						return {
+							...styles,
+							...('--un-bg-opacity' in styles
+								? {
+										[meta.symbols.selector]: (
+											selector: string
+										) => `:where(${selector})`,
+									}
+								: {}),
+						};
 					},
 					{
 						autocomplete: [
