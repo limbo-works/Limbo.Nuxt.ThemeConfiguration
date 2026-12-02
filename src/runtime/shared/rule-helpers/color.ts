@@ -200,19 +200,7 @@ export function createColorRule(
 													);
 												styles[key] = value;
 											}
-											return {
-												...styles,
-												...(`--un-${utility}-opacity` in
-												styles
-													? {
-															[meta.symbols
-																.selector]: (
-																selector: string
-															) =>
-																`:where(${selector})`,
-														}
-													: {}),
-											};
+											return styles;
 										},
 										{
 											autocomplete: `${utility}-$${themeKey}`,

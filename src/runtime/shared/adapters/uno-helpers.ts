@@ -49,20 +49,6 @@ export const textProperties: Record<string, string> = {
 	paragraphSpacing: '--theme-paragraphSpacing',
 };
 
-const compositeProperties = new Set([
-	'padding',
-	'padding-inline',
-	'padding-block',
-	'margin',
-	'margin-inline',
-	'margin-block',
-	'inset',
-	'inset-inline',
-	'inset-block',
-	'gap',
-	'border-radius',
-]);
-
 export function escapeRegExp(value: string): string {
 	return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
@@ -99,19 +85,12 @@ export function dimensionUtilities(
 			new RegExp(
 				`^(-?)(${Object.keys(properties).map(escapeRegExp).join('|')})-(${names.map(escapeRegExp).join('|')})$`
 			),
-			([, negative, utility, name], { symbols }) => {
+			([, negative, utility, name]) => {
 				if (!utility || !name) return;
 				const property = properties[utility]!;
 				const tokenName = name.slice(namePrefix.length);
 				const variable = `var(--theme-${prefix}-${sanitizeKey(tokenName)})`;
 				return {
-					...(Array.isArray(property) ||
-					compositeProperties.has(property)
-						? {
-								[symbols.selector]: (selector: string) =>
-									`:where(${selector})`,
-							}
-						: {}),
 					...Object.fromEntries(
 						(Array.isArray(property) ? property : [property]).map(
 							(key) => [
