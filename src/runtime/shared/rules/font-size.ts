@@ -4,6 +4,7 @@ import {
 	escapeRegExp,
 	utilityAutocomplete,
 } from '../adapters/uno-helpers';
+import { placeBeforePresetUtilities } from '../rule-helpers/uno-rule-placement';
 import { defineThemeRule } from '../rule-helpers/types';
 import { typographyCss, typographyTokens } from '../rule-helpers/typography';
 import type { ThemeUnoOutput } from '../adapters/uno.types';
@@ -48,16 +49,12 @@ export default defineThemeRule({
 							}
 							return styles;
 						},
-						{
+						placeBeforePresetUtilities({
 							autocomplete: utilityAutocomplete(
 								['text'],
 								names
 							),
-							custom: {
-								themeConfigurationRule:
-									'compositeTypography',
-							},
-						},
+						}),
 					],
 					...(['min', 'max'] as const).map(
 						(

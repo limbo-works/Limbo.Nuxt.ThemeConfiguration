@@ -10,5 +10,6 @@ export { default as fontStyles } from './font-styles';
 export { default as containers } from './containers';
 export { defaultRules, resolveRules, ruleFor } from '../rule-helpers/registry';
 export { defineThemeRule, emptyCss, mergeCss } from '../rule-helpers/types';
+export { placeBeforePresetUtilities } from '../rule-helpers/uno-rule-placement';
 export type * from '../rule-helpers/types';
 export type * from '../adapters/uno.types';
