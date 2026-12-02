@@ -153,7 +153,14 @@ declare module '#theme-configuration/themes' {
 					{ ...generated.theme },
 					{ ...config.theme }
 				);
-				config.rules = [...generated.rules, ...(config.rules ?? [])];
+				config.presets = [
+					{
+						name: '@limbo-works/theme-configuration/rules',
+						enforce: 'pre',
+						rules: generated.rules,
+					},
+					...(config.presets ?? []),
+				];
 				config.variants = [
 					...generated.variants,
 					...(config.variants ?? []),
