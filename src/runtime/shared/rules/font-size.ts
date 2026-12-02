@@ -50,10 +50,7 @@ export default defineThemeRule({
 							return styles;
 						},
 						placeBeforePresetUtilities({
-							autocomplete: utilityAutocomplete(
-								['text'],
-								names
-							),
+							autocomplete: utilityAutocomplete(['text'], names),
 						}),
 					],
 					...(['min', 'max'] as const).map(

@@ -2,38 +2,33 @@
 
 ## [4.6.1](https://github.com/limbo-works/Limbo.Nuxt.ThemeConfiguration/compare/theme-configuration-v4.6.0...theme-configuration-v4.6.1) (2026-10-21)
 
-
 ### Bug Fixes
 
-* **composables:** if partial, only expose the partial config ([fbbdb1a](https://github.com/limbo-works/Limbo.Nuxt.ThemeConfiguration/commit/fbbdb1af34c187fd7f443ae5fbeab06b288117a1))
+- **composables:** if partial, only expose the partial config ([fbbdb1a](https://github.com/limbo-works/Limbo.Nuxt.ThemeConfiguration/commit/fbbdb1af34c187fd7f443ae5fbeab06b288117a1))
 
 ## [4.6.0](https://github.com/limbo-works/Limbo.Nuxt.ThemeConfiguration/compare/theme-configuration-v4.5.1...theme-configuration-v4.6.0) (2026-10-19)
 
-
 ### Features
 
-* added option for custom ID on style tags ([09908f9](https://github.com/limbo-works/Limbo.Nuxt.ThemeConfiguration/commit/09908f9028387975cb440e0731f5b1b2a3e4121c))
+- added option for custom ID on style tags ([09908f9](https://github.com/limbo-works/Limbo.Nuxt.ThemeConfiguration/commit/09908f9028387975cb440e0731f5b1b2a3e4121c))
 
 ## [4.5.1](https://github.com/limbo-works/Limbo.Nuxt.ThemeConfiguration/compare/theme-configuration-v4.5.0...theme-configuration-v4.5.1) (2026-10-13)
 
-
 ### Bug Fixes
 
-* a partial boolean is also needed ([1e4c010](https://github.com/limbo-works/Limbo.Nuxt.ThemeConfiguration/commit/1e4c0100b99f26909e8f20f1ab7ad6eebd518c18))
+- a partial boolean is also needed ([1e4c010](https://github.com/limbo-works/Limbo.Nuxt.ThemeConfiguration/commit/1e4c0100b99f26909e8f20f1ab7ad6eebd518c18))
 
 ## [4.5.0](https://github.com/limbo-works/Limbo.Nuxt.ThemeConfiguration/compare/theme-configuration-v4.4.0...theme-configuration-v4.5.0) (2026-10-13)
 
-
 ### Features
 
-* added the possibility to add a selector in useThemeConfiguration options ([c961038](https://github.com/limbo-works/Limbo.Nuxt.ThemeConfiguration/commit/c961038a5f46d1ff49cacd9e4f72ef3ce3f215a2))
+- added the possibility to add a selector in useThemeConfiguration options ([c961038](https://github.com/limbo-works/Limbo.Nuxt.ThemeConfiguration/commit/c961038a5f46d1ff49cacd9e4f72ef3ce3f215a2))
 
 ## [4.4.0](https://github.com/limbo-works/Limbo.Nuxt.ThemeConfiguration/compare/theme-configuration-v4.3.5...theme-configuration-v4.4.0) (2026-08-21)
 
-
 ### Features
 
-* made more things proper typescript ([57e006e](https://github.com/limbo-works/Limbo.Nuxt.ThemeConfiguration/commit/57e006e8fa9c52c61fbbc967292b282d06e51cec))
+- made more things proper typescript ([57e006e](https://github.com/limbo-works/Limbo.Nuxt.ThemeConfiguration/commit/57e006e8fa9c52c61fbbc967292b282d06e51cec))
 
 ## [4.3.5](https://github.com/limbo-works/Limbo.Nuxt.ThemeConfiguration/compare/theme-configuration-v4.3.4...theme-configuration-v4.3.5) (2026-08-12)
 
