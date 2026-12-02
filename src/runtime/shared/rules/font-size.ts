@@ -48,7 +48,16 @@ export default defineThemeRule({
 							}
 							return styles;
 						},
-						{ autocomplete: utilityAutocomplete(['text'], names) },
+						{
+							autocomplete: utilityAutocomplete(
+								['text'],
+								names
+							),
+							custom: {
+								themeConfigurationRule:
+									'compositeTypography',
+							},
+						},
 					],
 					...(['min', 'max'] as const).map(
 						(

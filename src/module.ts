@@ -153,14 +153,27 @@ declare module '#theme-configuration/themes' {
 					{ ...generated.theme },
 					{ ...config.theme }
 				);
-				config.presets = [
-					{
-						name: '@limbo-works/theme-configuration/rules',
-						enforce: 'pre',
-						rules: generated.rules,
-					},
-					...(config.presets ?? []),
-				];
+				const compositeTypographyRules = generated.rules.filter(
+					(rule) =>
+						rule[2]?.custom?.themeConfigurationRule ===
+						'compositeTypography'
+				);
+				const otherRules = generated.rules.filter(
+					(rule) =>
+						rule[2]?.custom?.themeConfigurationRule !==
+						'compositeTypography'
+				);
+				if (compositeTypographyRules.length) {
+					config.presets = [
+						{
+							name: '@limbo-works/theme-configuration/typography-rules',
+							enforce: 'pre',
+							rules: compositeTypographyRules,
+						},
+						...(config.presets ?? []),
+					];
+				}
+				config.rules = [...otherRules, ...(config.rules ?? [])];
 				config.variants = [
 					...generated.variants,
 					...(config.variants ?? []),
