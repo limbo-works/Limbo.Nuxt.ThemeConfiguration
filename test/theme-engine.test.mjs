@@ -17,9 +17,8 @@ const { generateThemeCss, mergeThemeConfigs } = await jiti.import(
 const { normalizeThemeConfiguration, resolveThemeOptions } = await jiti.import(
 	'../src/runtime/shared/normalize-theme-configuration.ts'
 );
-const { spacing, defineThemeRule } = await jiti.import(
-	'../src/runtime/shared/rules/index.ts'
-);
+const { spacing, defineThemeRule, placeBeforePresetUtilities } =
+	await jiti.import('../src/runtime/shared/rules/index.ts');
 const { makeUnoTheme } = await jiti.import(
 	'../src/runtime/shared/helpers.uno.ts'
 );
@@ -168,7 +167,8 @@ test('composite utilities retain specificity when used with apply', async () => 
 		code.toString(),
 		/\.example\s*\{[^}]*text-decoration-line:underline/
 	);
-	assert.match(code.toString(), /:where\(\.example\)\{[^}]*font-size:/);
+	assert.match(code.toString(), /\.example\s*\{[^}]*font-size:/);
+	assert.doesNotMatch(code.toString(), /:where/);
 	assert.doesNotMatch(code.toString(), /@apply/);
 });
 
@@ -767,6 +767,39 @@ test('disabled typography sections do not leak through another section adapter',
 		assert.ok(result.matched.has(present));
 		assert.ok(!result.matched.has(absent));
 	}
+});
+
+test('composite rules precede atomic utilities across preset replacement', async () => {
+	const generated = makeUnoTheme({
+		fontSize: {
+			title: { fontSize: 24, textDecoration: 'none' },
+		},
+	});
+	const uno = await createGenerator({
+		presets: [presetMini()],
+		...generated,
+		rules: [
+			...generated.rules,
+			[
+				'text-custom',
+				{ 'font-size': '1rem' },
+				placeBeforePresetUtilities(),
+			],
+		],
+	});
+	const result = await uno.generate('text-title text-custom underline', {
+		preflights: false,
+	});
+
+	assert.ok(result.matched.has('text-title'));
+	assert.ok(result.matched.has('text-custom'));
+	assert.ok(
+		result.css.indexOf('.text-title{') < result.css.indexOf('.underline{')
+	);
+	assert.ok(
+		result.css.indexOf('.text-custom{') < result.css.indexOf('.underline{')
+	);
+	assert.match(result.css, /\/\* layer: shortcuts \*\//);
 });
 
 test('layout and UnoCSS handle arbitrary column denominators, scoped colors, radii, and text limits', async () => {

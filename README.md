@@ -743,13 +743,13 @@ Nuxt integration is automatic. Keep your existing presets in `uno.config.ts`; no
 
 Automatic generation reads the discovered `default` theme file, or an app-config entry named `default` if no such file exists. Set `sources.unoTheme` to select another discovered/app-config theme; an explicit missing name throws. Selection does not change the runtime default or its inheritance. It runs at build/dev configuration time, independently of the runtime component. Non-default, backend, and reactive theme overrides can change values for known utilities, but cannot add utility names to an already built stylesheet. Add all required names to the selected theme, or register additional UnoCSS rules/shortcuts yourself.
 
-Generated theme values are merged below explicit UnoCSS config. Rules marked with `placeBeforePresetUtilities` are added as an `enforce: 'pre'` preset; other generated rules remain in regular config rules, preserving their established position relative to presets. Existing presets, shortcuts, variants, and unrelated rules remain under project control.
+Generated theme values are merged below explicit UnoCSS config. All generated and project rules remain in `config.rules`; rules marked with `placeBeforePresetUtilities` use UnoCSS's `shortcuts` layer. This keeps placement intact when `@unocss/nuxt` reloads the project config, while preserving existing presets and normal selector specificity.
 
 ### Cascade and utility precedence
 
 Generated utilities use normal UnoCSS selector specificity. Do not wrap their selectors in `:where()` or use specificity hacks: consuming projects may use `:where()` on component styles so utility classes can override them, and generated utilities should retain their normal behavior.
 
-Typography utilities such as `text-caption-sm` bundle several declarations and act as defaults. Atomic utilities such as `underline` must be able to override overlapping declarations. These selectors generally have equal class specificity, so emitted CSS order—not selector specificity—determines which declaration wins. The Nuxt integration registers marked rules, including the built-in composite typography rule, in an early preset before individual preset utilities; keep color and other generated rules in regular config rules. Preserve this split when changing UnoCSS config assembly.
+Typography utilities such as `text-caption-sm` bundle several declarations and act as defaults. Atomic utilities such as `underline` must be able to override overlapping declarations. These selectors generally have equal class specificity, so emitted CSS order—not selector specificity—determines which declaration wins. Marked rules use UnoCSS's `shortcuts` layer, which precedes the default utility layer; keep color and other generated rules in the default layer.
 
 When adding or changing rules, test a combination with overlapping declarations and verify generated CSS order. Do not use `:where()` or `!important` to work around incorrect ordering.
 
@@ -766,7 +766,7 @@ const headingRule: Rule = [
 ];
 ```
 
-The marker is consumed by the Nuxt integration. Standalone UnoCSS builds must register such rules in an early preset themselves.
+The helper sets UnoCSS rule metadata directly, so it also works in standalone builds. Marked rules use the `shortcuts` layer and retain normal class specificity.
 
 For standalone UnoCSS builds, including projects without Nuxt or `@unocss/nuxt`, the `/uno` entry exports:
 

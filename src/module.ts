@@ -12,7 +12,6 @@ import { createJiti } from 'jiti';
 import type {} from '@unocss/nuxt';
 import { deepmerge } from './runtime/shared/helpers';
 import { resolveRules } from './runtime/shared/rule-helpers/registry';
-import { isBeforePresetUtilitiesRule } from './runtime/shared/rule-helpers/uno-rule-placement';
 import { unwrapThemeModule } from './runtime/shared/normalize-theme-configuration';
 import extractThemeConfigurationsFromAppConfig from './runtime/utils/extractThemeConfigurationsFromAppConfig';
 import {
@@ -155,28 +154,7 @@ declare module '#theme-configuration/themes' {
 					{ ...config.theme }
 				);
 				const projectRules = config.rules ?? [];
-				const earlyRules = [
-					...generated.rules.filter(isBeforePresetUtilitiesRule),
-					...projectRules.filter(isBeforePresetUtilitiesRule),
-				];
-				if (earlyRules.length) {
-					config.presets = [
-						{
-							name: '@limbo-works/theme-configuration/early-rules',
-							enforce: 'pre',
-							rules: earlyRules,
-						},
-						...(config.presets ?? []),
-					];
-				}
-				config.rules = [
-					...generated.rules.filter(
-						(rule) => !isBeforePresetUtilitiesRule(rule)
-					),
-					...projectRules.filter(
-						(rule) => !isBeforePresetUtilitiesRule(rule)
-					),
-				];
+				config.rules = [...generated.rules, ...projectRules];
 				config.variants = [
 					...generated.variants,
 					...(config.variants ?? []),
