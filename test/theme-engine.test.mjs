@@ -14,9 +14,11 @@ const jiti = createJiti(import.meta.url);
 const { generateThemeCss, mergeThemeConfigs } = await jiti.import(
 	'../src/runtime/shared/theme-engine.ts'
 );
-const { normalizeThemeConfiguration, resolveThemeOptions } = await jiti.import(
-	'../src/runtime/shared/normalize-theme-configuration.ts'
-);
+const {
+	normalizeThemeConfiguration,
+	resolveThemeOptions,
+	themeConfigurationsMigrateV5,
+} = await jiti.import('../src/runtime/shared/normalize-theme-configuration.ts');
 const { spacing, defineThemeRule, placeBeforePresetUtilities } =
 	await jiti.import('../src/runtime/shared/rules/index.ts');
 const { makeUnoTheme } = await jiti.import(
@@ -25,6 +27,96 @@ const { makeUnoTheme } = await jiti.import(
 const { resolveRules } = await jiti.import(
 	'../src/runtime/shared/rules/index.ts'
 );
+
+test('v5 migration converts old top-level options and removed sections', () => {
+	const migrated = themeConfigurationsMigrateV5({
+		minify: true,
+		round: '1px',
+		disableBreakpointSpecificCustomProperties: true,
+		baseFontSize: 16,
+		viewportWidth: '100vw',
+		smViewport: 375,
+		mdViewport: 1440,
+		lgViewport: 1920,
+		handlers: {},
+		layout: {
+			margin: { sm: 16, md: 32, lg: 48 },
+			gutter: { sm: 16, md: 24, lg: 32 },
+			columns: { sm: 4, md: 8, lg: 12 },
+			max: 1440,
+		},
+		spacing: { md: { sm: 16, md: 24, lg: 32 } },
+		horizontalSpacing: { compact: { sm: 8, md: 12, lg: 16 } },
+		verticalSpacing: { row: { sm: 8, md: 16, lg: 24 } },
+		background: { surface: [255, 255, 255] },
+		colors: { brand: '#123456' },
+	});
+
+	assert.deepEqual(migrated.options, {
+		minify: true,
+		round: '1px',
+		disableBreakpointSpecificCustomProperties: true,
+		baseFontSize: 16,
+		viewportWidth: '100vw',
+		namedBreaks: { sm: 375, md: 1440, lg: 1920 },
+	});
+	assert.deepEqual(migrated.layout, {
+		margin: { sm: 16, md: 32, lg: 48 },
+		gutter: { sm: 16, md: 24, lg: 32 },
+		max: 1440,
+	});
+	assert.deepEqual(migrated.spacing, {
+		md: { sm: 16, md: 24, lg: 32 },
+		compact: { sm: 8, md: 12, lg: 16 },
+		row: { sm: 8, md: 16, lg: 24 },
+	});
+	assert.deepEqual(migrated.backgroundColors, {
+		surface: [255, 255, 255],
+	});
+	assert.deepEqual(migrated.colors, { brand: '#123456' });
+	assert.equal('handlers' in migrated, false);
+	assert.equal('horizontalSpacing' in migrated, false);
+	assert.equal('verticalSpacing' in migrated, false);
+	assert.equal('background' in migrated, false);
+});
+
+test('v5 migration preserves existing options and rejects conflicting spacing tokens', () => {
+	const migrated = themeConfigurationsMigrateV5({
+		options: {
+			minify: false,
+			namedBreaks: { phone: 375, desktop: 1440 },
+		},
+		minify: true,
+		spacing: { page: { phone: 16, desktop: 32 } },
+		horizontalSpacing: { page: { phone: 16, desktop: 32 } },
+	});
+	assert.deepEqual(migrated.options, {
+		minify: false,
+		namedBreaks: { phone: 375, desktop: 1440 },
+	});
+	assert.deepEqual(migrated.spacing?.page, {
+		phone: 16,
+		desktop: 32,
+	});
+
+	assert.throws(
+		() =>
+			themeConfigurationsMigrateV5({
+				background: {
+					fancy: 'linear-gradient(#e66465, #9198e5)',
+				},
+			}),
+		/cannot convert background "fancy"/
+	);
+	assert.throws(
+		() =>
+			themeConfigurationsMigrateV5({
+				spacing: { page: 16 },
+				verticalSpacing: { page: 24 },
+			}),
+		/conflicting verticalSpacing token "page"/
+	);
+});
 
 test('container queries generate native numeric and named conditions without column queries', async () => {
 	const generated = makeUnoTheme({

@@ -951,7 +951,10 @@ Returns the module-wide generation defaults stored in public runtime config, or 
 ## TypeScript and Public Imports
 
 ```ts
-import { defineThemeConfig } from '@limbo-works/theme-configuration/config';
+import {
+	defineThemeConfig,
+	themeConfigurationsMigrateV5,
+} from '@limbo-works/theme-configuration/config';
 import type {
 	ThemeConfiguration,
 	ThemeOptions,
@@ -978,6 +981,7 @@ import {
 
 The `/config` entry also exports:
 
+- `themeConfigurationsMigrateV5(oldTheme)`: converts supported v4 top-level settings and removed sections into the version 5 shape. It rejects conflicting duplicate tokens and gradients/images that belong in project CSS or rules.
 - `defaultThemeOptions`: built-in generation defaults.
 - `resolveThemeOptions(themeOptions?, defaults?)`: validates and returns a fully resolved option set, with theme options taking precedence.
 - `normalizeThemeConfiguration(theme, defaults?)`: rejects legacy settings and validates options, returning a shallow theme copy with explicit merged options. It does not fill every built-in option or compile/validate all rule values.
@@ -1124,6 +1128,17 @@ For deliberately manual or standalone setups, change old `assets/js/helpers.uno.
 Check small, intermediate, and large widths; print/media themes; scoped/partial themes; on-background colors; and column utilities. Fluid ramps now work for decreasing values and any number of endpoints. Other typography properties retain midpoint switches. The selected UnoCSS theme determines which utility names exist; runtime themes change their values.
 
 Also check custom root/base font sizes, rounding, property-level typography overrides, and print styles that relied on responsive declarations being screen-only. Nuxt 4/UnoCSS 66 compatibility and revised calculation precision mean v5 is not a guaranteed pixel-identical drop-in replacement, even after converting config.
+
+For a mechanical conversion, use `themeConfigurationsMigrateV5` before changing custom rules or design tokens:
+
+```ts
+import { themeConfigurationsMigrateV5 } from '@limbo-works/theme-configuration/config';
+import oldConfig from './theme-configuration.old.js';
+
+export default themeConfigurationsMigrateV5(oldConfig);
+```
+
+The utility moves legacy top-level options under `options`, converts `smViewport`/`mdViewport`/`lgViewport` to `namedBreaks`, merges horizontal and vertical spacing into `spacing`, and removes legacy columns and handlers. Old color entries in `background` move to `backgroundColors`; gradients and images remain project CSS or project-rule concerns and cause an explicit migration error.
 
 ## Testing
 
