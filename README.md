@@ -2,7 +2,7 @@
 
 Theme Configuration is a Nuxt module for generating responsive theme CSS custom properties and utility-friendly design tokens from one or more theme config files.
 
-This README describes the upcoming v5 module. Until v5 is released, installing the latest published package may install v4; use the documentation for your installed version.
+This README documents version 5 of the module.
 
 It includes:
 
@@ -32,7 +32,6 @@ It includes:
 - [Configuration example](#configuration-shape-example)
 - [Troubleshooting](#troubleshooting)
 - [Migration from v4 to v5](#migration-from-v4-to-v5)
-- [Performance](#performance)
 - [Testing](#testing)
 
 ## Requirements
@@ -76,12 +75,14 @@ When `@unocss/nuxt` is installed and registered, this module automatically adds 
 ## Breaking changes in v5
 
 - Packaged as a Nuxt module instead of a layer. Replace `extends: ['@limbo-works/theme-configuration']` with `modules: [...]`.
+- Requires Nuxt 4+.
 - UnoCSS is no longer installed by this package; add `@unocss/nuxt` yourself.
 - Tailwind helpers (`helpers.tailwind.ts`) are removed.
 - The `background` section and rule export are removed. Use `backgroundColors` for colors; author gradients/images directly in project CSS or a project rule.
 - `horizontalSpacing` and `verticalSpacing` are removed; use `spacing`.
 - Column counts are no longer configured. Remove `layout.columns`; each `X/Ycol` utility chooses its own denominator. Old `--theme-layout-column--<break>` and `--theme-layout-column-of-N` variables are removed.
 - Only the new theme format is accepted: settings under `options`, responsive values keyed by configured breakpoint names or numeric viewport widths.
+- Top-level `smViewport`, `mdViewport`, `lgViewport`, `baseFontSize`, `round`, and `minify` move under `options`; top-level legacy keys fail explicitly.
 - Any positive number of named breaks is supported, not just `sm`, `md`, and `lg`.
 - `options.handlers` is replaced by project rule plugins.
 - Invalid legacy input and unregistered sections now fail explicitly. Missing theme names passed to the component/composable throw; getters retain their warning/`undefined` behavior.
@@ -723,7 +724,7 @@ export default defineThemeRule({
 
 Theme files can now contain `motion: { fast: 120 }`, generating `--theme-motion-fast: 120ms` and the `duration-theme-fast` utility. UnoCSS receives the same project plugin automatically. These are static UnoCSS rules, which are automatically discoverable by autocomplete. Dynamic regex rules should supply an `autocomplete` template in their third tuple element; merely matching a token at runtime does not make it discoverable.
 
-### Plugin contract and future adapters
+### Plugin contract
 
 - `css(value, context)` returns `{ base: string[], media: Record<number, string[]> }`. Entries are CSS declarations; media keys are minimum viewport widths in pixels. The engine applies selectors, media queries, CSS layers, and formatting.
 - `context` provides the section `key`, merged `config`, resolved `options`, active `rules`, and sorted `breaks` (`{ name, width }[]`).
@@ -734,7 +735,7 @@ Theme files can now contain `motion: { fast: 120 }`, generating `--theme-motion-
 - Hooks run for sections actually present in the compiled configuration, except the UnoCSS `containers` hook, which also runs with `undefined` when omitted so numeric queries work without a named map. Registering other plugins does not itself add a theme section. Disabled plugins emit neither their section CSS nor their own UnoCSS adapter output.
 - Plugin inputs are `unknown`: validate them before use, or delegate to `context.responsive`, which validates its token maps. `defineThemeRule` preserves inferred plugin types; it does not validate project-specific token values.
 - `/rules` also exports `defaultRules`, `resolveRules`, `emptyCss`, and `mergeCss`. Use `emptyCss()` for a deliberate empty CSS result and `mergeCss(...)` to combine sections, rather than inventing alternative output shapes.
-- Other adapter keys are reserved for project/future adapters. An adapter reads its own hooks from the same registry; core does not interpret them. A future Tailwind adapter can collect `adapters.tailwind` while CSS generation stays unchanged. No Tailwind implementation or legacy helper is shipped.
+- Other adapter keys are reserved for project adapters. An adapter reads its own hooks from the same registry; core does not interpret them. No Tailwind implementation or legacy helper is shipped.
 - Unknown theme sections without registered plugins fail explicitly instead of silently disappearing.
 
 ## UnoCSS Integration
@@ -1037,11 +1038,6 @@ export default defineThemeConfig({
 });
 ```
 
-## Notes
-
-- Keep all keys you want utilities generated for in the selected UnoCSS theme (`default` unless `sources.unoTheme` is set).
-- Override themes should primarily override values, not introduce entirely new token structures late.
-
 ## Troubleshooting
 
 - **Variables are missing:** registering the module or UnoCSS helpers alone does not emit runtime variable definitions. Mount `<ThemeConfiguration>` or call `useThemeConfiguration` in the relevant Vue setup scope. Without Nuxt, supply CSS definitions separately.
@@ -1129,19 +1125,9 @@ Check small, intermediate, and large widths; print/media themes; scoped/partial 
 
 Also check custom root/base font sizes, rounding, property-level typography overrides, and print styles that relied on responsive declarations being screen-only. Nuxt 4/UnoCSS 66 compatibility and revised calculation precision mean v5 is not a guaranteed pixel-identical drop-in replacement, even after converting config.
 
-## Performance
-
-Theme merging clones the base once, detaches updated branches, and clones incoming override values. It avoids repeatedly deep-cloning whole subtrees while keeping authored data and shared token objects isolated.
-
-Typography collection and on-background color indexing are reused within one compilation. Background names are sorted once, matched names are indexed, and background utilities reuse their precomputed color bindings instead of scanning every color group per class.
-
-This is not a persistent CSS/output cache. Each CSS or UnoCSS compilation gets its own derived data; independent themes, scopes, rule registries, and Nuxt apps do not share compiled results. Reactive component/composable options still recompile after named-theme switches or nested configuration edits. Scoped overrides, merged theme classes, and print media retain their normal generation paths.
-
-UnoCSS's token inventory is still build-time data: runtime changes update existing utilities through CSS variables, not by discovering new utility names. See [UnoCSS integration](#unocss-integration).
-
 ## Testing
 
-Tests use Vitest, including Browser Mode with its Playwright provider. The test toolchain requires Node 22 (22.12+), 24, or 26+. Install development dependencies and browser binaries first:
+Tests use Vitest unit and Playwright browser projects. Node 22.12+, 24, or 26+ is required.
 
 ```bash
 yarn install
@@ -1150,13 +1136,8 @@ yarn typecheck
 yarn test
 ```
 
-- `yarn test:unit`: configuration validation, responsive output, plugin behavior, merge semantics, UnoCSS generation, real autocomplete suggestions, container variants, grouping, and standard directive-transformer output.
-- `yarn test:playground`: the real playground verification component in Chromium, Firefox, and WebKit. Checks computed styles across breakpoint boundaries, sparse/decreasing ramps, midpoint typography, colors, layout, rounding, overrides, plugin extensions, native container min/max boundaries and named-ancestor selection, print media, runtime getters, repeated named-theme switches, nested live edits, scoped/subtheme-class isolation, and unmount cleanup.
-- `yarn bench`: Vitest benchmarks using 100 typography/spacing tokens and 24 backgrounds. Measures partial merges, CSS compilation, UnoCSS configuration, and fresh UnoCSS stylesheet generation. These are synthetic local measurements, not guaranteed application-wide speedups or timing assertions in the test suite.
+- `yarn test:unit`: theme validation, responsive CSS, plugins, merging, UnoCSS, autocomplete, and container variants.
+- `yarn test:playground`: real Chromium, Firefox, and WebKit behavior checks for breakpoints, runtime switching, scoped themes, print, media, layout, and utilities.
+- `yarn bench`: local synthetic merge/CSS/UnoCSS benchmarks.
 - `yarn typecheck`: module and playground TypeScript checks.
-- `yarn prepack`: builds the distributable module and runtime declarations.
-- `yarn build`: separate production Nuxt integration check.
-
-Browser tests mount the real components, runtime plugin, Unhead, and generated UnoCSS, with a small Nuxt context adapter. They do not run a production Nuxt server or test SSR hydration. Run typechecking before tests/builds, not concurrently: Nuxt preparation replaces generated files consumed by those commands. Production builds also update Nuxt's generated files.
-
-Run `yarn dev` to open the interactive playground. Its theme selector, container-width slider, scoped theme controls, and runtime reload button demonstrate live behavior. The pass/fail cards compare selected computed browser styles with expected values; they are illustrative checks, not a substitute for the automated suite.
+- `yarn build`: production Nuxt integration check.

@@ -40,6 +40,18 @@ export default defineThemeRule({
 								textProperties
 							)) {
 								if (!groups[key]) continue;
+								if (
+									key === 'textDecoration' &&
+									(groups[key][name] === 'none' ||
+										groups[key][name] === 'initial')
+								)
+									continue;
+								if (
+									key === 'fontWeight' &&
+									(groups[key][name] === 400 ||
+										groups[key][name] === 'normal')
+								)
+									continue;
 								styles[property] =
 									groups[key][name] !== undefined
 										? `var(--theme-${key}-${sanitizeKey(name)}${key === 'paragraphSpacing' ? ', 0' : ''})`

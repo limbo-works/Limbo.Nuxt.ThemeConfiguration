@@ -5,11 +5,8 @@ import type {
 
 type ThemeConfigEntry =
 	| string
-	| {
-			name?: string;
-			path: string;
-			theme?: ThemeConfiguration;
-	  };
+	| { name: string; theme: ThemeConfiguration; path?: never }
+	| { name?: string; path: string; theme?: never };
 
 type ThemeConfigurationAppConfig = {
 	themeConfiguration?: {
@@ -81,14 +78,22 @@ export default function extractThemeConfigurationsFromAppConfig(
 	const configGlobs: ThemeLoaders = {};
 	for (const configPath of themeConfiguration.themes) {
 		if (typeof configPath === 'object') {
-			const name = configPath.name || configPath.path;
 			const { path, theme } = configPath;
+			const name = configPath.name || path;
+			if (!name)
+				throw new Error(
+					'themeConfiguration: app.config theme entries require name or path.'
+				);
 
 			// Direct theme access
 			if (theme) {
 				// Get the theme directly
 				configGlobs[name] = () => theme;
 			} else {
+				if (!path)
+					throw new Error(
+						'themeConfiguration: app.config theme entries require path or theme.'
+					);
 				const localLoader = resolveFromLocalLoaders(path, localLoaders);
 				if (localLoader) {
 					configGlobs[name] = localLoader;

@@ -1,6 +1,7 @@
 import type { Rule, PresetMiniTheme as Theme } from 'unocss';
 import { sanitizeKey } from '../helpers';
 import { isRecord } from '../normalize-theme-configuration';
+import { placeBeforePresetUtilities } from '../rule-helpers/uno-rule-placement';
 
 export const dimensionProperties: Record<string, string> = {
 	w: 'width',
@@ -44,7 +45,7 @@ export const textProperties: Record<string, string> = {
 	lineHeight: 'line-height',
 	letterSpacing: 'letter-spacing',
 	textCase: 'text-transform',
-	textDecoration: 'text-decoration',
+	textDecoration: 'text-decoration-line',
 	paragraphIndent: 'text-indent',
 	paragraphSpacing: '--theme-paragraphSpacing',
 };
@@ -108,11 +109,13 @@ export function dimensionUtilities(
 				};
 			},
 			{
-				autocomplete: utilityAutocomplete(
-					Object.keys(properties),
-					names,
-					true
-				),
+				...placeBeforePresetUtilities({
+					autocomplete: utilityAutocomplete(
+						Object.keys(properties),
+						names,
+						true
+					),
+				}),
 			},
 		],
 	];

@@ -1,5 +1,6 @@
 import { isRecord } from '../normalize-theme-configuration';
 import { utilityAutocomplete } from '../adapters/uno-helpers';
+import { placeBeforePresetUtilities } from '../rule-helpers/uno-rule-placement';
 import { createColorRule, onBackgroundStyles } from '../rule-helpers/color';
 import { defineThemeRule } from '../rule-helpers/types';
 import type { ThemeUnoOutput } from '../adapters/uno.types';
@@ -53,7 +54,7 @@ export default defineThemeRule({
 						if (scoped) Object.assign(styles, scoped);
 						return styles;
 					},
-					{
+					placeBeforePresetUtilities({
 						autocomplete: [
 							`${utility}-$backgroundColor`,
 							...utilityAutocomplete(
@@ -61,7 +62,7 @@ export default defineThemeRule({
 								Object.keys(isRecord(value) ? value : {})
 							),
 						],
-					},
+					}),
 				]),
 			};
 		},

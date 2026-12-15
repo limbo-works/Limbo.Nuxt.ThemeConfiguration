@@ -4,6 +4,7 @@ import { emptyCss, defineThemeRule } from './types';
 import type { ThemeRuleContext } from './types';
 import type { ThemeUnoOutput } from '../adapters/uno.types';
 import { memoizeCompilation } from './compilation-cache';
+import { placeBeforePresetUtilities } from './uno-rule-placement';
 
 export function colorValue(value: unknown): string {
 	const raw = isRecord(value) ? value.value : value;
@@ -202,9 +203,9 @@ export function createColorRule(
 											}
 											return styles;
 										},
-										{
+										placeBeforePresetUtilities({
 											autocomplete: `${utility}-$${themeKey}`,
-										},
+										}),
 									],
 								]
 							: [],

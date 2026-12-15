@@ -29,7 +29,7 @@ The transition to a Nuxt 3-specific implementation marked a significant evolutio
 
 - **Nuxt 3+ Integration**: Built specifically for the Nuxt 3 ecosystem, taking advantage of its composables and component architecture
 - **CSS Custom Properties**: Enhanced use of CSS variables for dynamic theming and runtime customization
-- **Tailwind CSS Integration**: Earlier implementations supported Tailwind CSS for utility-first styling. This support is removed in the upcoming v5 release.
+- **Tailwind CSS Integration**: Earlier implementations supported Tailwind CSS for utility-first styling. This support is removed in version 5.
 
 The system maintained focus on core design tokens established in earlier versions:
 
@@ -114,7 +114,7 @@ The 2.7.3 and 2.7.4 releases addressed cleanup and Nuxt configuration, while 2.8
 
 See [CHANGELOG.md](./CHANGELOG.md) for all releases, dates, and fixes.
 
-## v5: Nuxt Module and New Theme Format
+## Version 5.0.0: Nuxt Module and New Theme Format (December 15, 2026)
 
 - The Nuxt layer becomes a module, with shared settings in `nuxt.config.themeConfiguration`.
 - Theme settings move under `options`, and responsive values use numeric viewport widths with configurable named breaks.
