@@ -1,5 +1,16 @@
 # Changelog
 
+## [5.0.0](https://github.com/limbo-works/Limbo.Nuxt.ThemeConfiguration/compare/theme-configuration-v4.6.1...theme-configuration-v5.0.0) (2026-12-15)
+
+
+### ⚠ BREAKING CHANGES
+
+* v5 - Rewrite to module and updates of logic ([#64](https://github.com/limbo-works/Limbo.Nuxt.ThemeConfiguration/issues/64))
+
+### Features
+
+* v5 - Rewrite to module and updates of logic ([#64](https://github.com/limbo-works/Limbo.Nuxt.ThemeConfiguration/issues/64)) ([90fe71e](https://github.com/limbo-works/Limbo.Nuxt.ThemeConfiguration/commit/90fe71ec2ed489fa9b71b686e07bc02bd1dc8709))
+
 ## [4.6.1](https://github.com/limbo-works/Limbo.Nuxt.ThemeConfiguration/compare/theme-configuration-v4.6.0...theme-configuration-v4.6.1) (2026-10-21)
 
 ### Bug Fixes
