@@ -114,9 +114,7 @@ The 2.7.3 and 2.7.4 releases addressed cleanup and Nuxt configuration, while 2.8
 
 See [CHANGELOG.md](./CHANGELOG.md) for all releases, dates, and fixes.
 
-## Upcoming v5: Nuxt Module and New Theme Format
-
-The v5 work described in [README.md](./README.md) is not yet a released version:
+## v5: Nuxt Module and New Theme Format
 
 - The Nuxt layer becomes a module, with shared settings in `nuxt.config.themeConfiguration`.
 - Theme settings move under `options`, and responsive values use numeric viewport widths with configurable named breaks.
