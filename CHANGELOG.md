@@ -1,5 +1,13 @@
 # Changelog
 
+## [5.1.0](https://github.com/limbo-works/Limbo.Nuxt.ThemeConfiguration/compare/theme-configuration-v5.0.0...theme-configuration-v5.1.0) (2026-12-15)
+
+
+### Features
+
+* added migration utility ([d201f2a](https://github.com/limbo-works/Limbo.Nuxt.ThemeConfiguration/commit/d201f2ac45455025874dda638c169f48e877744c))
+* **src:** some minor post-release updates ([5a12d92](https://github.com/limbo-works/Limbo.Nuxt.ThemeConfiguration/commit/5a12d921f50bc054c7e5206d68d01f5864ddde89))
+
 ## [5.0.0](https://github.com/limbo-works/Limbo.Nuxt.ThemeConfiguration/compare/theme-configuration-v4.6.1...theme-configuration-v5.0.0) (2026-12-15)
 
 ### ⚠ BREAKING CHANGES
